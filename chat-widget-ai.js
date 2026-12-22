@@ -15,6 +15,7 @@
   // ------------------------------------------------------------------
   var CONFIG = {
     firm: "Filing Experts India",
+    avatar: "/fei-bot.png", // robot picture, upload fei-bot.png next to index.html
     whatsapp: "918381065550", // country code + number, digits only (TODO: confirm this number has WhatsApp)
     phoneDisplay: "+91 8381065550",
     location: "Karve Nagar, Pune",
@@ -85,6 +86,8 @@
     "@keyframes fei-pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.6);opacity:0}}",
     ".fei-launch-text{display:flex;flex-direction:column;text-align:left;line-height:1.2}",
     ".fei-launch-text small{font-weight:400;font-size:12px;opacity:.8}",
+    ".fei-launch-badge img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}",
+    ".fei-chat.is-open .fei-launch-badge img{display:none}",
     ".fei-launch .fei-ico-close{display:none}",
     ".fei-chat.is-open .fei-launch{padding:8px}",
     ".fei-chat.is-open .fei-launch-text{display:none}",
@@ -101,12 +104,22 @@
     ".fei-head{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:16px 16px 17px 18px;display:flex;align-items:center;gap:12px;position:relative}",
     ".fei-head::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--gold),#e6c36a,var(--gold))}",
     ".fei-avatar{width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:15px;flex:none}",
+    ".fei-avatar{position:relative;overflow:hidden}",
+    ".fei-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
     ".fei-head-text{flex:1;min-width:0}",
     ".fei-head-text strong{display:block;font-family:'Playfair Display',Georgia,serif;font-size:17px;font-weight:700;line-height:1.2}",
     ".fei-head-text span{display:flex;align-items:center;gap:6px;font-size:12.5px;opacity:.9}",
     ".fei-head-text span::before{content:'';width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.25)}",
     ".fei-close{background:rgba(255,255,255,.12);border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}",
     ".fei-close:hover{background:rgba(255,255,255,.25)}",
+
+    /* greeting bubble */
+    ".fei-teaser{position:absolute;right:0;bottom:68px;display:none;align-items:flex-start;gap:2px;background:#fff;border:1px solid var(--line);border-radius:16px;border-bottom-right-radius:4px;box-shadow:0 10px 30px rgba(15,42,77,.2);padding:3px 6px 3px 3px;width:max-content;max-width:250px}",
+    ".fei-teaser.show{display:flex;animation:fei-in .22s ease-out}",
+    ".fei-chat.is-open .fei-teaser{display:none}",
+    ".fei-teaser-open{border:0;background:transparent;text-align:left;padding:9px 6px 9px 12px;font-weight:600;color:var(--navy);cursor:pointer;line-height:1.35}",
+    ".fei-teaser-x{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:6px 7px;border-radius:50%}",
+    ".fei-teaser-x:hover{background:var(--bg)}",
 
     /* messages */
     ".fei-log{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}",
@@ -149,7 +162,7 @@
   root.className = "fei-chat";
   root.innerHTML =
     '<div class="fei-panel" id="fei-panel" role="dialog" aria-label="Chat with ' + CONFIG.firm + '">' +
-    '<div class="fei-head"><div class="fei-avatar" aria-hidden="true">FEI</div>' +
+    '<div class="fei-head"><div class="fei-avatar" aria-hidden="true">FEI<img src="' + CONFIG.avatar + '" alt=""></div>' +
     '<div class="fei-head-text"><strong>' + CONFIG.firm + '</strong><span>Online &middot; Replies instantly</span></div>' +
     '<button type="button" class="fei-close" aria-label="Close chat">&times;</button></div>' +
     '<div class="fei-log" role="log" aria-live="polite"></div>' +
@@ -157,10 +170,13 @@
     '<button type="submit" class="fei-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></form>' +
     '<div class="fei-note">Please don\'t share PAN, Aadhaar or bank details here.</div>' +
     '</div>' +
+    '<div class="fei-teaser" role="status"><button type="button" class="fei-teaser-open">Hi! Need help with your filings?</button>' +
+    '<button type="button" class="fei-teaser-x" aria-label="Dismiss">&times;</button></div>' +
     '<button type="button" class="fei-launch" aria-expanded="false" aria-controls="fei-panel">' +
     '<span class="fei-launch-badge">' +
     '<svg class="fei-ico-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>' +
     '<svg class="fei-ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+    '<img src="' + CONFIG.avatar + '" alt="">' +
     '</span>' +
     '<span class="fei-launch-text">Ask our experts<small>Tax &amp; compliance help</small></span></button>';
   document.body.appendChild(root);
@@ -170,6 +186,29 @@
   var log = root.querySelector(".fei-log");
   var form = root.querySelector(".fei-form");
   var input = root.querySelector(".fei-input");
+
+  // If the robot picture is missing, quietly fall back to the initials and chat icon.
+  Array.prototype.forEach.call(root.querySelectorAll("img"), function (img) {
+    img.addEventListener("error", function () { img.remove(); });
+  });
+
+  // Greeting bubble: shows once per visit after a few seconds, until dismissed or chat is opened.
+  var teaser = root.querySelector(".fei-teaser");
+  var TEASER_KEY = "fei-teaser-seen";
+  function hideTeaser() {
+    teaser.classList.remove("show");
+    try { sessionStorage.setItem(TEASER_KEY, "1"); } catch (e) {}
+  }
+  var teaserSeen = false;
+  try { teaserSeen = !!sessionStorage.getItem(TEASER_KEY); } catch (e) {}
+  if (!teaserSeen) {
+    setTimeout(function () {
+      if (!root.classList.contains("is-open")) teaser.classList.add("show");
+    }, 4000);
+    setTimeout(hideTeaser, 20000);
+  }
+  teaser.querySelector(".fei-teaser-x").addEventListener("click", hideTeaser);
+  teaser.querySelector(".fei-teaser-open").addEventListener("click", function () { open(); });
 
   // ---------- conversation state ----------
   var lead = null; // when set, we're collecting name and phone: { step, name, phone, service }
@@ -393,6 +432,7 @@
 
   // ---------- open / close ----------
   function open() {
+    hideTeaser();
     root.classList.add("is-open");
     launch.setAttribute("aria-expanded", "true");
     input.focus();
