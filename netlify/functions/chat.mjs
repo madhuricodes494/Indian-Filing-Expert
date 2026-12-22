@@ -29,7 +29,7 @@ Team:
 - CS Sanket Pawar
 - CA Parshaav Shah: Direct and Indirect Tax Consultant
 - Aadinath Kadam: Startup and Scale-Up Consultant
-- CMA Keshav Nilkanth: Labour Law and Payroll Compliance Advisor
+
 
 Pricing: depends on the service and the case. The team sends a quote.
 `;
