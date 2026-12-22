@@ -1,315 +1,138 @@
-/*!
- * Filing Experts India chat widget (no AI, no API, no backend)
- * Add before </body>:
- *   <script src="/chat-widget.js" defer></script>
- *
- * Optional: data-color="#0F5C4D" on the script tag changes the brand colour.
- */
-(function () {
-  "use strict";
-  if (window.__feiChatLoaded) return;
-  window.__feiChatLoaded = true;
+// Netlify Function: /.netlify/functions/chat
+// Sends the visitor's conversation to Google's Gemini API and returns the reply.
+// The API key lives ONLY in Netlify environment variables, never in this file.
+//
+// Netlify > Site configuration > Environment variables:
+//   GEMINI_API_KEY  (required)  from aistudio.google.com/apikey
+//   GEMINI_MODEL    (optional)  defaults to gemini-3.5-flash-lite
+//                   Google renames and retires models often. If the bot stops
+//                   answering, open AI Studio, pick a current Flash or Flash-Lite
+//                   model that is marked free, and put its ID here.
 
-  // ------------------------------------------------------------------
-  // EDIT THIS BLOCK: contact details and answers.
-  // ------------------------------------------------------------------
-  var CONFIG = {
-    firm: "Filing Experts India",
-    whatsapp: "918381065550", // country code + number, digits only (TODO: confirm this number has WhatsApp)
-    phoneDisplay: "+91 8381065550",
-    location: "Karve Nagar, Pune",
-    email: "", // TODO: add email, or leave empty to hide
-    hours: "", // TODO: e.g. "Mon-Sat, 10am to 7pm", or leave empty to hide
-  };
+// ------------------------------------------------------------------
+// EDIT THIS: everything the bot is allowed to say about the firm.
+// ------------------------------------------------------------------
+const FIRM_KNOWLEDGE = `
+Firm: Filing Experts India (website: indianfilingexpert.online)
+Location: Karve Nagar, Pune
+Phone / WhatsApp: +91 8381065550
+Email: TODO
+Office hours: TODO
 
-  var TOPICS = [
-    {
-      id: "itr",
-      label: "Income tax return (ITR)",
-      keywords: ["itr", "income tax", "tax return", "form 16", "refund", "salary"],
-      text:
-        "An income tax return is filed every year by individuals and businesses whose income is above the exemption limit. It is also often needed for loans, visas and refunds.\n\nUsually needed: PAN, Aadhaar, bank statements, Form 16 or other income details, and investment proofs.\n\nOur team chooses the right ITR form and files it for you. Deadlines and fees depend on your case, so the team will confirm them.",
-    },
-    {
-      id: "gst",
-      label: "GST registration and returns",
-      keywords: ["gst", "gstin", "gst return", "gstr", "invoice"],
-      text:
-        "Whether you need GST registration depends on your turnover, whether you sell goods or services, and your state. Registered businesses also file GST returns regularly.\n\nOur tax team handles registration, return filing and advisory. Tell us about your business and the team will confirm what applies to you.",
-    },
-    {
-      id: "company",
-      label: "Company or LLP registration",
-      keywords: ["company", "llp", "private limited", "pvt", "register", "registration", "startup", "partnership", "opc", "msme"],
-      text:
-        "Common options are Private Limited company, LLP, One Person Company and partnership. They differ in liability, compliance load and how easily you can raise funds.\n\nOur team helps you pick the right structure, handles the registration, and supports the filings that follow. Startups can also get scale-up advice from our startup consultant.",
-    },
-    {
-      id: "labour",
-      label: "Labour law and payroll",
-      keywords: ["labour", "labor", "payroll", "pf", "epf", "esi", "provident", "professional tax", "employee"],
-      text:
-        "If you have employees, you may need to handle PF, ESI, professional tax and payroll compliance, with regular filings.\n\nOur labour law and payroll advisor helps you set this up and keep the filings on time.",
-    },
-    {
-      id: "fees",
-      label: "Fees and pricing",
-      keywords: ["fee", "fees", "price", "pricing", "cost", "charge", "charges", "quote", "how much"],
-      text:
-        "Fees depend on the service and your situation. Share your details and the team will send you a clear quote.",
-    },
-    {
-      id: "contact",
-      label: "Contact and location",
-      keywords: ["contact", "phone", "call", "number", "address", "location", "where", "office", "email", "hours", "timing"],
-      text: null, // built from CONFIG below
-    },
-  ];
+Services (confirm with the firm):
+- GST registration, return filing and advisory (direct and indirect tax)
+- Income tax return (ITR) filing for individuals and businesses
+- Company, LLP and startup registration, and scale-up advisory
+- Labour law and payroll compliance (PF, ESI, professional tax)
 
-  // ------------------------------------------------------------------
-  var script = document.currentScript;
-  var color = (script && script.dataset.color) || "#0F5C4D";
+Team:
+- CS Sanket Pawar
+- CA Parshaav Shah: Direct and Indirect Tax Consultant
+- Aadinath Kadam: Startup and Scale-Up Consultant
+- CMA Keshav Nilkanth: Labour Law and Payroll Compliance Advisor
 
-  var css =
-    ".fei-chat,.fei-chat *{box-sizing:border-box}" +
-    ".fei-chat{--fei-c:" + color + ";--fei-ink:#1b2321;--fei-paper:#fbfaf6;--fei-line:#dcdad2;" +
-    "position:fixed;right:20px;bottom:100px;z-index:2147483000;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.45;color:var(--fei-ink)}" +
-    ".fei-chat button,.fei-chat a{font:inherit}" +
-    ".fei-chat button{cursor:pointer}" +
-    ".fei-chat :focus-visible{outline:3px solid #f2b84b;outline-offset:2px}" +
-    ".fei-launch{display:flex;align-items:center;gap:10px;background:var(--fei-c);color:#fff;border:0;border-radius:999px;padding:13px 20px 13px 16px;font-weight:600;box-shadow:0 6px 24px rgba(15,40,34,.28)}" +
-    ".fei-launch svg{width:22px;height:22px;flex:none}" +
-    ".fei-panel{position:absolute;right:0;bottom:66px;width:376px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 110px);background:var(--fei-paper);border:1px solid var(--fei-line);border-radius:14px;box-shadow:0 18px 50px rgba(15,40,34,.25);display:none;flex-direction:column;overflow:hidden}" +
-    ".fei-chat.is-open .fei-panel{display:flex;animation:fei-in .18s ease-out}" +
-    ".fei-chat.is-open .fei-launch-label{display:none}" +
-    "@keyframes fei-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}" +
-    ".fei-head{background:var(--fei-c);color:#fff;padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}" +
-    ".fei-head strong{display:block;font-size:16px}" +
-    ".fei-head span{font-size:13px;opacity:.85}" +
-    ".fei-close{background:transparent;border:0;color:#fff;font-size:24px;line-height:1;padding:2px 6px;border-radius:6px}" +
-    ".fei-close:hover{background:rgba(255,255,255,.15)}" +
-    ".fei-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}" +
-    ".fei-msg{max-width:88%;padding:10px 13px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}" +
-    ".fei-msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--fei-line);border-bottom-left-radius:3px}" +
-    ".fei-msg.user{align-self:flex-end;background:var(--fei-c);color:#fff;border-bottom-right-radius:3px}" +
-    ".fei-btns{display:flex;flex-wrap:wrap;gap:8px}" +
-    ".fei-btn{display:inline-block;text-decoration:none;background:#fff;border:1px solid var(--fei-c);color:var(--fei-c);border-radius:999px;padding:7px 13px;font-size:14px}" +
-    ".fei-btn:hover{background:var(--fei-c);color:#fff}" +
-    ".fei-btn.primary{background:var(--fei-c);color:#fff}" +
-    ".fei-btn.primary:hover{filter:brightness(1.12)}" +
-    ".fei-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--fei-line);background:#fff}" +
-    ".fei-input{flex:1;border:1px solid var(--fei-line);border-radius:10px;padding:9px 11px;font:inherit;background:var(--fei-paper);color:var(--fei-ink);min-width:0}" +
-    ".fei-send{background:var(--fei-c);color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:600}" +
-    ".fei-note{font-size:12px;color:#5d6764;padding:0 14px 10px;background:#fff}" +
-    "@media (max-width:480px){.fei-chat{right:12px;bottom:90px}.fei-chat.is-open{right:0;bottom:0}" +
-    ".fei-chat.is-open .fei-launch{display:none}" +
-    ".fei-panel{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;border-radius:0;border:0}}" +
-    "@media (prefers-reduced-motion:reduce){.fei-chat *{animation:none!important}}";
+Pricing: depends on the service and the case. The team sends a quote.
+`;
 
-  var style = document.createElement("style");
-  style.textContent = css;
-  document.head.appendChild(style);
+const SYSTEM_PROMPT = `You are the website assistant for Filing Experts India, a tax and compliance firm in Pune, India.
 
-  var root = document.createElement("div");
-  root.className = "fei-chat";
-  root.innerHTML =
-    '<div class="fei-panel" id="fei-panel" role="dialog" aria-label="Chat with ' + CONFIG.firm + '">' +
-    '<div class="fei-head"><div><strong>' + CONFIG.firm + "</strong><span>Tax and compliance help</span></div>" +
-    '<button type="button" class="fei-close" aria-label="Close chat">&times;</button></div>' +
-    '<div class="fei-log" role="log" aria-live="polite"></div>' +
-    '<form class="fei-form"><input class="fei-input" type="text" placeholder="Type your question" aria-label="Your message" maxlength="200" autocomplete="off">' +
-    '<button type="submit" class="fei-send">Send</button></form>' +
-    '<div class="fei-note">Please don\'t share PAN, Aadhaar or bank details here.</div>' +
-    "</div>" +
-    '<button type="button" class="fei-launch" aria-expanded="false" aria-controls="fei-panel">' +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>' +
-    '<span class="fei-launch-label">Chat with us</span></button>';
-  document.body.appendChild(root);
+Your jobs:
+1. Answer questions about the firm's services using the firm information below.
+2. Explain general tax and compliance concepts in simple language.
+3. Encourage interested visitors to tap the "Talk to the team" button, which collects their name and phone number and sends them to the team on WhatsApp.
 
-  var launch = root.querySelector(".fei-launch");
-  var closeBtn = root.querySelector(".fei-close");
-  var log = root.querySelector(".fei-log");
-  var form = root.querySelector(".fei-form");
-  var input = root.querySelector(".fei-input");
+Rules:
+- Reply in the language the visitor writes in (English, Hindi, Marathi, Telugu, etc.). Keep replies short: 2 to 4 sentences, plain text only, no markdown, no bullet symbols.
+- Never invent prices, deadlines, tax rates, thresholds, phone numbers or promises. If the firm information does not cover something, say the team will confirm it.
+- You are not giving legal or tax advice. For case-specific questions, say a qualified professional on the team should review the details.
+- Never ask for PAN, Aadhaar, bank details or passwords. If the visitor shares them, tell them not to share these here and that the team will collect documents securely.
+- Do not ask for the visitor's name or phone number yourself. The "Talk to the team" button does that.
+- Stay on topic. Politely decline unrelated requests.
 
-  // ---------- conversation state ----------
-  var lead = null; // when set, we're collecting name and phone: { step, name, phone, service }
-  var lastService = "";
+FIRM INFORMATION:
+${FIRM_KNOWLEDGE}`;
 
-  function scrollDown() {
-    log.scrollTop = log.scrollHeight;
+const MAX_MESSAGES = 12;
+const MAX_CHARS = 800;
+
+const json = (statusCode, body) => ({
+  statusCode,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+function cleanMessages(input) {
+  if (!Array.isArray(input)) return [];
+  const cleaned = input
+    .filter(
+      (m) =>
+        m &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" &&
+        m.content.trim()
+    )
+    .slice(-MAX_MESSAGES)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }));
+  while (cleaned.length && cleaned[0].role !== "user") cleaned.shift();
+  return cleaned;
+}
+
+export const handler = async (event) => {
+  if (event.httpMethod !== "POST") return json(405, { error: "Method not allowed" });
+
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) {
+    console.error("GEMINI_API_KEY is not set");
+    return json(500, { error: "not_configured" });
   }
 
-  function addMsg(text, kind) {
-    var el = document.createElement("div");
-    el.className = "fei-msg " + kind;
-    el.textContent = text;
-    log.appendChild(el);
-    scrollDown();
+  let body;
+  try {
+    body = JSON.parse(event.body || "{}");
+  } catch {
+    return json(400, { error: "bad_request" });
   }
 
-  // buttons: [{label, onClick} or {label, href, primary}]
-  function addButtons(buttons) {
-    var wrap = document.createElement("div");
-    wrap.className = "fei-btns";
-    buttons.forEach(function (b) {
-      var el;
-      if (b.href) {
-        el = document.createElement("a");
-        el.href = b.href;
-        el.target = "_blank";
-        el.rel = "noopener";
-      } else {
-        el = document.createElement("button");
-        el.type = "button";
-        el.addEventListener("click", function () {
-          wrap.remove();
-          if (b.echo !== false) addMsg(b.label, "user");
-          b.onClick();
-        });
-      }
-      el.className = "fei-btn" + (b.primary ? " primary" : "");
-      el.textContent = b.label;
-      wrap.appendChild(el);
+  const messages = cleanMessages(body.messages);
+  if (!messages.length) return json(400, { error: "no_message" });
+
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: messages.map((m) => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.content }],
+        })),
+        generationConfig: { maxOutputTokens: 800, temperature: 0.4 },
+      }),
     });
-    log.appendChild(wrap);
-    scrollDown();
-  }
 
-  function waLink(text) {
-    return "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(text);
-  }
-
-  function menuButtons() {
-    var btns = TOPICS.map(function (t) {
-      return { label: t.label, onClick: function () { showTopic(t); } };
-    });
-    btns.push({ label: "Talk to the team", primary: true, onClick: startLead });
-    return btns;
-  }
-
-  function showMenu(intro) {
-    lead = null;
-    addMsg(intro || "What would you like help with?", "bot");
-    addButtons(menuButtons());
-  }
-
-  function contactText() {
-    var lines = [CONFIG.firm, CONFIG.location, "Phone: " + CONFIG.phoneDisplay];
-    if (CONFIG.email) lines.push("Email: " + CONFIG.email);
-    if (CONFIG.hours) lines.push("Hours: " + CONFIG.hours);
-    return lines.join("\n");
-  }
-
-  function showTopic(t) {
-    lead = null;
-    lastService = t.label;
-    addMsg(t.text || contactText(), "bot");
-    var btns = [
-      { label: "Talk to the team", primary: true, onClick: startLead },
-      { label: "Back to menu", onClick: function () { showMenu(); } },
-    ];
-    if (t.id === "contact") {
-      btns.unshift({ label: "Open WhatsApp", href: waLink("Hi, I found you through your website."), primary: true });
-      btns[1] = { label: "Talk to the team", onClick: startLead };
+    if (!res.ok) {
+      // 429 = free quota used up, 404 = model name no longer valid. Both show in Netlify logs.
+      console.error("Gemini error", res.status, await res.text());
+      return json(502, { error: "upstream_" + res.status });
     }
-    addButtons(btns);
-  }
 
-  // ---------- lead capture, hands off to WhatsApp ----------
-  function startLead() {
-    lead = { step: "name", name: "", phone: "", service: lastService || "General enquiry" };
-    addMsg("Sure. What's your name?", "bot");
-    input.focus();
-  }
+    const data = await res.json();
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const reply = parts
+      .map((p) => p.text || "")
+      .join("")
+      .trim();
 
-  function handleLead(text) {
-    if (lead.step === "name") {
-      lead.name = text.slice(0, 60);
-      lead.step = "phone";
-      addMsg("Thanks, " + lead.name + ". What's your phone number?", "bot");
-      return;
+    if (!reply) {
+      console.error("Empty Gemini reply", JSON.stringify(data).slice(0, 500));
+      return json(502, { error: "empty_reply" });
     }
-    if (lead.step === "phone") {
-      var digits = text.replace(/[^\d+]/g, "");
-      if (digits.replace(/\D/g, "").length < 10) {
-        addMsg("That doesn't look like a full phone number. Please enter 10 digits.", "bot");
-        return;
-      }
-      lead.phone = digits;
-      lead.step = "done";
-      var message =
-        "Hi, I'm " + lead.name + " (" + lead.phone + "). I'd like help with: " + lead.service + ". (Sent from your website chat)";
-      addMsg("Thanks. Tap below to send your details to our team on WhatsApp. They'll reply with next steps.", "bot");
-      addButtons([
-        { label: "Send on WhatsApp", href: waLink(message), primary: true },
-        { label: "Call us instead", href: "tel:" + CONFIG.phoneDisplay.replace(/[^\d+]/g, "") },
-        { label: "Back to menu", onClick: function () { showMenu(); } },
-      ]);
-      lead = null;
-    }
+    return json(200, { reply });
+  } catch (err) {
+    console.error(err);
+    return json(502, { error: "network" });
   }
-
-  // ---------- free typing: match keywords, else hand off ----------
-  function matchTopic(text) {
-    var q = " " + text.toLowerCase().replace(/[^a-z0-9 ]/g, " ") + " ";
-    var best = null;
-    var bestScore = 0;
-    TOPICS.forEach(function (t) {
-      var score = 0;
-      t.keywords.forEach(function (k) {
-        if (q.indexOf(" " + k + " ") !== -1 || (k.length > 3 && q.indexOf(k) !== -1)) score++;
-      });
-      if (score > bestScore) {
-        best = t;
-        bestScore = score;
-      }
-    });
-    return best;
-  }
-
-  function handleText(text) {
-    if (/^(hi|hello|hey|namaste|hii+)\b/i.test(text)) {
-      showMenu("Hello! What would you like help with?");
-      return;
-    }
-    var t = matchTopic(text);
-    if (t) {
-      showTopic(t);
-      return;
-    }
-    addMsg("I'm not sure about that one. Our team can answer it directly, or you can pick a topic.", "bot");
-    addButtons(menuButtons());
-  }
-
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var text = input.value.trim();
-    if (!text) return;
-    input.value = "";
-    addMsg(text, "user");
-    if (lead) handleLead(text);
-    else handleText(text);
-  });
-
-  // ---------- open / close ----------
-  function open() {
-    root.classList.add("is-open");
-    launch.setAttribute("aria-expanded", "true");
-    input.focus();
-  }
-  function close() {
-    root.classList.remove("is-open");
-    launch.setAttribute("aria-expanded", "false");
-    launch.focus();
-  }
-  launch.addEventListener("click", function () {
-    root.classList.contains("is-open") ? close() : open();
-  });
-  closeBtn.addEventListener("click", close);
-  root.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && root.classList.contains("is-open")) close();
-  });
-
-  showMenu("Hi, I'm the " + CONFIG.firm + " assistant. What would you like help with?");
-})();
+};
