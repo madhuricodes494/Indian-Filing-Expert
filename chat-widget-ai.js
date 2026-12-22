@@ -1,5 +1,5 @@
 /*!
- * Filing Experts India chat widget (menu answers + AI for typed questions)
+ * Filing Experts India chat widget, design v2 (menu answers + AI for typed questions)
  * Add before </body>:
  *   <script src="/chat-widget.js" defer></script>
  *
@@ -68,47 +68,78 @@
 
   // ------------------------------------------------------------------
   var script = document.currentScript;
-  var color = (script && script.dataset.color) || "#0F5C4D";
+  var color = (script && script.dataset.color) || "#0f2a4d";
 
-  var css =
-    ".fei-chat,.fei-chat *{box-sizing:border-box}" +
-    ".fei-chat{--fei-c:" + color + ";--fei-ink:#1b2321;--fei-paper:#fbfaf6;--fei-line:#dcdad2;" +
-    "position:fixed;right:20px;bottom:100px;z-index:2147483000;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.45;color:var(--fei-ink)}" +
-    ".fei-chat button,.fei-chat a{font:inherit}" +
-    ".fei-chat button{cursor:pointer}" +
-    ".fei-chat :focus-visible{outline:3px solid #f2b84b;outline-offset:2px}" +
-    ".fei-launch{display:flex;align-items:center;gap:10px;background:var(--fei-c);color:#fff;border:0;border-radius:999px;padding:13px 20px 13px 16px;font-weight:600;box-shadow:0 6px 24px rgba(15,40,34,.28)}" +
-    ".fei-launch svg{width:22px;height:22px;flex:none}" +
-    ".fei-panel{position:absolute;right:0;bottom:66px;width:376px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 110px);background:var(--fei-paper);border:1px solid var(--fei-line);border-radius:14px;box-shadow:0 18px 50px rgba(15,40,34,.25);display:none;flex-direction:column;overflow:hidden}" +
-    ".fei-chat.is-open .fei-panel{display:flex;animation:fei-in .18s ease-out}" +
-    ".fei-chat.is-open .fei-launch-label{display:none}" +
-    "@keyframes fei-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}" +
-    ".fei-head{background:var(--fei-c);color:#fff;padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}" +
-    ".fei-head strong{display:block;font-size:16px}" +
-    ".fei-head span{font-size:13px;opacity:.85}" +
-    ".fei-close{background:transparent;border:0;color:#fff;font-size:24px;line-height:1;padding:2px 6px;border-radius:6px}" +
-    ".fei-close:hover{background:rgba(255,255,255,.15)}" +
-    ".fei-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}" +
-    ".fei-msg{max-width:88%;padding:10px 13px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}" +
-    ".fei-msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--fei-line);border-bottom-left-radius:3px}" +
-    ".fei-msg.user{align-self:flex-end;background:var(--fei-c);color:#fff;border-bottom-right-radius:3px}" +
-    ".fei-typing{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;background:#fff;border:1px solid var(--fei-line);border-radius:12px;border-bottom-left-radius:3px}" +
-    ".fei-typing i{width:6px;height:6px;border-radius:50%;background:#8a9490;animation:fei-b 1s infinite ease-in-out}" +
-    ".fei-typing i:nth-child(2){animation-delay:.15s}.fei-typing i:nth-child(3){animation-delay:.3s}" +
-    "@keyframes fei-b{0%,80%,100%{opacity:.3}40%{opacity:1}}" +
-    ".fei-btns{display:flex;flex-wrap:wrap;gap:8px}" +
-    ".fei-btn{display:inline-block;text-decoration:none;background:#fff;border:1px solid var(--fei-c);color:var(--fei-c);border-radius:999px;padding:7px 13px;font-size:14px}" +
-    ".fei-btn:hover{background:var(--fei-c);color:#fff}" +
-    ".fei-btn.primary{background:var(--fei-c);color:#fff}" +
-    ".fei-btn.primary:hover{filter:brightness(1.12)}" +
-    ".fei-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--fei-line);background:#fff}" +
-    ".fei-input{flex:1;border:1px solid var(--fei-line);border-radius:10px;padding:9px 11px;font:inherit;background:var(--fei-paper);color:var(--fei-ink);min-width:0}" +
-    ".fei-send{background:var(--fei-c);color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:600}" +
-    ".fei-note{font-size:12px;color:#5d6764;padding:0 14px 10px;background:#fff}" +
-    "@media (max-width:480px){.fei-chat{right:12px;bottom:90px}.fei-chat.is-open{right:0;bottom:0}" +
-    ".fei-chat.is-open .fei-launch{display:none}" +
-    ".fei-panel{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;border-radius:0;border:0}}" +
-    "@media (prefers-reduced-motion:reduce){.fei-chat *{animation:none!important}}";
+  var css = [
+    ".fei-chat,.fei-chat *{box-sizing:border-box}",
+    ".fei-chat{--navy:" + color + ";--navy2:#0b4a5a;--teal:#0b6b5c;--gold:#c9982a;--ink:#14213a;--muted:#6b7686;--line:#e3e8ef;--bg:#f5f7fa;position:fixed;right:20px;bottom:100px;z-index:2147483000;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.5;color:var(--ink)}",
+    ".fei-chat button,.fei-chat a{font:inherit}",
+    ".fei-chat :focus-visible{outline:3px solid #f2b84b;outline-offset:2px}",
+
+    /* launcher */
+    ".fei-launch{position:relative;display:flex;align-items:center;gap:12px;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--navy),var(--navy2));padding:8px 22px 8px 8px;border-radius:999px;box-shadow:0 10px 30px rgba(15,42,77,.35);font-weight:600;transition:transform .15s,box-shadow .15s}",
+    ".fei-launch:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(15,42,77,.42)}",
+    ".fei-launch-badge{position:relative;width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;flex:none}",
+    ".fei-launch-badge svg{width:22px;height:22px}",
+    ".fei-launch-badge::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--gold);animation:fei-pulse 2.4s ease-out infinite}",
+    "@keyframes fei-pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.6);opacity:0}}",
+    ".fei-launch-text{display:flex;flex-direction:column;text-align:left;line-height:1.2}",
+    ".fei-launch-text small{font-weight:400;font-size:12px;opacity:.8}",
+    ".fei-launch .fei-ico-close{display:none}",
+    ".fei-chat.is-open .fei-launch{padding:8px}",
+    ".fei-chat.is-open .fei-launch-text{display:none}",
+    ".fei-chat.is-open .fei-launch .fei-ico-chat{display:none}",
+    ".fei-chat.is-open .fei-launch .fei-ico-close{display:block}",
+    ".fei-chat.is-open .fei-launch-badge::after{display:none}",
+
+    /* panel */
+    ".fei-panel{position:absolute;right:0;bottom:68px;width:380px;max-width:calc(100vw - 24px);height:580px;max-height:calc(100vh - 120px);background:var(--bg);border-radius:20px;box-shadow:0 24px 70px rgba(15,42,77,.32);display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(15,42,77,.08)}",
+    ".fei-chat.is-open .fei-panel{display:flex;animation:fei-in .22s ease-out}",
+    "@keyframes fei-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}",
+
+    /* header */
+    ".fei-head{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:16px 16px 17px 18px;display:flex;align-items:center;gap:12px;position:relative}",
+    ".fei-head::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--gold),#e6c36a,var(--gold))}",
+    ".fei-avatar{width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:15px;flex:none}",
+    ".fei-head-text{flex:1;min-width:0}",
+    ".fei-head-text strong{display:block;font-family:'Playfair Display',Georgia,serif;font-size:17px;font-weight:700;line-height:1.2}",
+    ".fei-head-text span{display:flex;align-items:center;gap:6px;font-size:12.5px;opacity:.9}",
+    ".fei-head-text span::before{content:'';width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.25)}",
+    ".fei-close{background:rgba(255,255,255,.12);border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}",
+    ".fei-close:hover{background:rgba(255,255,255,.25)}",
+
+    /* messages */
+    ".fei-log{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}",
+    ".fei-msg{max-width:86%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}",
+    ".fei-msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(15,42,77,.05)}",
+    ".fei-msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-bottom-right-radius:4px}",
+
+    /* buttons */
+    ".fei-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}",
+    ".fei-btn{display:inline-flex;align-items:center;text-decoration:none;background:#fff;border:1.5px solid var(--teal);color:var(--teal);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s}",
+    ".fei-btn:hover{background:var(--teal);color:#fff;transform:translateY(-1px)}",
+    ".fei-btn.primary{background:var(--gold);border-color:var(--gold);color:var(--navy)}",
+    ".fei-btn.primary:hover{background:#b8871f;border-color:#b8871f;color:#fff}",
+
+    /* typing dots */
+    ".fei-typing{align-self:flex-start;display:flex;gap:4px;padding:13px 15px;background:#fff;border:1px solid var(--line);border-radius:16px;border-bottom-left-radius:4px}",
+    ".fei-typing i{width:6px;height:6px;border-radius:50%;background:#8a94a3;animation:fei-b 1s infinite ease-in-out}",
+    ".fei-typing i:nth-child(2){animation-delay:.15s}.fei-typing i:nth-child(3){animation-delay:.3s}",
+    "@keyframes fei-b{0%,80%,100%{opacity:.3}40%{opacity:1}}",
+
+    /* input */
+    ".fei-form{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#fff;border-top:1px solid var(--line)}",
+    ".fei-input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:11px 16px;font:inherit;background:var(--bg);color:var(--ink)}",
+    ".fei-input:focus{border-color:var(--teal);background:#fff}",
+    ".fei-send{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;cursor:pointer;transition:background .15s}",
+    ".fei-send:hover{background:#b8871f;color:#fff}",
+    ".fei-send svg{width:18px;height:18px}",
+    ".fei-note{font-size:11.5px;color:var(--muted);text-align:center;padding:0 14px 10px;background:#fff}",
+
+    /* mobile + reduced motion */
+    "@media (max-width:480px){.fei-chat{right:12px;bottom:90px}.fei-chat.is-open{right:0;bottom:0}.fei-chat.is-open .fei-launch{display:none}.fei-panel{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;border-radius:0;border:0}}",
+    "@media (prefers-reduced-motion:reduce){.fei-chat *,.fei-chat *::after{animation:none!important}}"
+  ].join("");
 
   var style = document.createElement("style");
   style.textContent = css;
@@ -118,16 +149,20 @@
   root.className = "fei-chat";
   root.innerHTML =
     '<div class="fei-panel" id="fei-panel" role="dialog" aria-label="Chat with ' + CONFIG.firm + '">' +
-    '<div class="fei-head"><div><strong>' + CONFIG.firm + "</strong><span>Tax and compliance help</span></div>" +
+    '<div class="fei-head"><div class="fei-avatar" aria-hidden="true">FEI</div>' +
+    '<div class="fei-head-text"><strong>' + CONFIG.firm + '</strong><span>Online &middot; Replies instantly</span></div>' +
     '<button type="button" class="fei-close" aria-label="Close chat">&times;</button></div>' +
     '<div class="fei-log" role="log" aria-live="polite"></div>' +
-    '<form class="fei-form"><input class="fei-input" type="text" placeholder="Type your question" aria-label="Your message" maxlength="200" autocomplete="off">' +
-    '<button type="submit" class="fei-send">Send</button></form>' +
+    '<form class="fei-form"><input class="fei-input" type="text" placeholder="Ask about GST, ITR, company..." aria-label="Your message" maxlength="200" autocomplete="off">' +
+    '<button type="submit" class="fei-send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></form>' +
     '<div class="fei-note">Please don\'t share PAN, Aadhaar or bank details here.</div>' +
-    "</div>" +
+    '</div>' +
     '<button type="button" class="fei-launch" aria-expanded="false" aria-controls="fei-panel">' +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>' +
-    '<span class="fei-launch-label">Chat with us</span></button>';
+    '<span class="fei-launch-badge">' +
+    '<svg class="fei-ico-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>' +
+    '<svg class="fei-ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+    '</span>' +
+    '<span class="fei-launch-text">Ask our experts<small>Tax &amp; compliance help</small></span></button>';
   document.body.appendChild(root);
 
   var launch = root.querySelector(".fei-launch");
